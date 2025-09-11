@@ -1,0 +1,8 @@
+yt-dlp
+moviepy
+requests
+beautifulsoup4
+faster-whisper
+pydub
+torch
+pyperclip
