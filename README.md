@@ -1,13 +1,13 @@
 # 网络平台视频转文本CLI工具
 
-一个能够从YouTube、Bilibili、抖音等视频平台下载视频，转换为MP3格式，并使用AI进行stt(语音转文本)的CLI工具。
+一个能够从YouTube、Bilibili、抖音等视频平台下载视频，转换为MP3格式，并使用[faster-Whisper](https://github.com/SYSTRAN/faster-whisper)进行stt(语音转文本)的CLI工具。
 
 ## 功能特性
 
 - 支持多个视频平台：YouTube、Bilibili、抖音
 - 转换为MP3格式
 - 以[yt-dlp](https://github.com/yt-dlp/yt-dlp)下载视频
-- 以[faster-Whisper](https://github.com/SYSTRAN/faster-whisper)完成stt
+
 
 ## 系统要求
 
