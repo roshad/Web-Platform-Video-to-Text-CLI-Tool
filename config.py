@@ -22,7 +22,7 @@ class Config:
     WHISPER_MODEL_SIZE = "large-v2"  # large-v2 或 distil-whisper-large-v3
     WHISPER_DEVICE = "cuda"  # cuda for GPU, cpu for CPU
     WHISPER_LANGUAGE = None  # None为自动检测，或指定如"zh", "en"
-    WHISPER_COMPUTE_TYPE = "int8"  # float16 (fp16) 或 int8
+    WHISPER_COMPUTE_TYPE = "int8_float16"  # int8_float16 或 int8
     WHISPER_BATCH_SIZE = 8  # 批次大小，推荐8以加速
     WHISPER_BEAM_SIZE = 5  # 解码宽度
     WHISPER_NUM_WORKERS = 1  # 工作线程数，避免冲突

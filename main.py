@@ -18,6 +18,14 @@ try:
 except ImportError:
     CLIPBOARD_AVAILABLE = False
     print("警告: 未安装 pyperclip，无法使用剪贴板功能。请运行 'pip install pyperclip' 安装。")
+
+# 尝试导入通知库
+try:
+    from plyer import notification
+    NOTIFICATION_AVAILABLE = True
+except ImportError:
+    NOTIFICATION_AVAILABLE = False
+    print("警告: 未安装 plyer，无法发送通知。请运行 'pip install plyer' 安装。")
 # 强制使用 UTF-8 编码以避免 Windows 控制台中文乱码
 try:
     os.environ["PYTHONIOENCODING"] = "utf-8"
@@ -58,77 +66,104 @@ def main(url_arg: Optional[str] = None):
     print("欢迎使用视频转文本工具！")
     print("支持YouTube、Bilibili、抖音视频下载、转换为MP3并转录为文本")
 
-    try:
-        # 获取用户输入的视频链接（支持命令行参数与交互输入）
-        if url_arg is not None:
-            url = url_arg.strip()
-        else:
-            if sys.stdin and sys.stdin.isatty():
-                url = input("请输入视频链接: ").strip()
+    while True:
+        try:
+            # 获取用户输入的视频链接（支持命令行参数与交互输入）
+            if url_arg is not None:
+                url = url_arg.strip()
+                url_arg = None  # 重置，以便下次循环时重新输入
             else:
-                print("检测到非交互环境。请使用 --url 传入视频链接，或在交互终端运行此程序。")
-                return
+                if sys.stdin and sys.stdin.isatty():
+                    url = input("请输入视频链接 (输入 'exit' 退出): ").strip()
+                else:
+                    print("检测到非交互环境。请使用 --url 传入视频链接，或在交互终端运行此程序。")
+                    return
 
-        if not url:
-            print("链接不能为空")
-            return
+            if not url:
+                print("链接不能为空")
+                continue
 
-        # 识别视频来源
-        if YouTubeDownloader().validate_url(url):
-            downloader = YouTubeDownloader()
-            platform = "YouTube"
-        elif BilibiliDownloader().validate_url(url):
-            downloader = BilibiliDownloader()
-            platform = "Bilibili"
-        elif DouyinDownloader().validate_url(url):
-            downloader = DouyinDownloader()
-            platform = "Douyin"
-        else:
-            print("不支持的视频平台")
-            return
+            if url.lower() == 'exit':
+                print("退出程序。")
+                break
 
-        print(f"检测到{platform}链接，开始处理...")
+            # 识别视频来源
+            if YouTubeDownloader().validate_url(url):
+                downloader = YouTubeDownloader()
+                platform = "YouTube"
+            elif BilibiliDownloader().validate_url(url):
+                downloader = BilibiliDownloader()
+                platform = "Bilibili"
+            elif DouyinDownloader().validate_url(url):
+                downloader = DouyinDownloader()
+                platform = "Douyin"
+            else:
+                print("不支持的视频平台")
+                continue
 
-        # 下载视频
-        print("正在下载视频...")
-        video_file = downloader.download_video(url)
-        print(f"下载完成: {video_file}")
+            print(f"检测到{platform}链接，开始处理...")
 
-        # 转换为MP3
-        print("正在转换为MP3...")
-        converter = AudioConverter()
-        mp3_file = converter.convert_to_mp3(video_file)
-        print(f"MP3转换完成: {mp3_file}")
+            # 下载视频
+            print("正在下载视频...")
+            video_file = downloader.download_video(url)
+            print(f"下载完成: {video_file}")
 
-        # 语音转文本
-        print("正在进行语音转文本...")
-        transcriber = SpeechToText()
-        text_file = mp3_file.replace('.mp3', '.txt')
-        text = transcriber.transcribe_and_save(mp3_file, text_file)
-        print(f"转录完成: {text_file}")
+            # 转换为MP3
+            print("正在转换为MP3...")
+            converter = AudioConverter()
+            mp3_file = converter.convert_to_mp3(video_file)
+            print(f"MP3转换完成: {mp3_file}")
 
-        # 将转录文本复制到剪贴板
-        if CLIPBOARD_AVAILABLE and text.strip():
-            try:
-                pyperclip.copy(text)
-                print("✓ 转录文本已复制到剪贴板")
-            except Exception as e:
-                print(f"警告: 复制到剪贴板失败: {e}")
-        elif not CLIPBOARD_AVAILABLE:
-            print("提示: 安装 pyperclip 可自动复制转录文本到剪贴板")
+            # 语音转文本
+            print("正在进行语音转文本...")
+            transcriber = SpeechToText()
+            text_file = mp3_file.replace('.mp3', '.txt')
 
-        # 清理临时文件
-        if Config.CLEAN_TEMP_FILES:
-            for temp_dir in Config.TEMP_DIRS:
-                FileUtils.clean_temp_files(temp_dir)
+            # 获取设备信息和加载时间
+            device_used, load_time = transcriber._load_model()
+            if device_used.lower() == "cuda":
+                print(f"🚀 使用GPU (CUDA)进行处理")
+            else:
+                print(f"💻 使用CPU进行处理")
+            print(f"模型加载耗时: {load_time:.2f}s")
+            text = transcriber.transcribe_and_save(mp3_file, text_file)
+            print(f"转录完成: {text_file}")
 
-        print("\n处理完成！")
-        print(f"MP3文件: {mp3_file}")
-        print(f"文本文件: {text_file}")
-        
+            # 将转录文本复制到剪贴板
+            if CLIPBOARD_AVAILABLE and text.strip():
+                try:
+                    pyperclip.copy(text)
+                    print("✓ 转录文本已复制到剪贴板")
+                except Exception as e:
+                    print(f"警告: 复制到剪贴板失败: {e}")
+            elif not CLIPBOARD_AVAILABLE:
+                print("提示: 安装 pyperclip 可自动复制转录文本到剪贴板")
 
-    except Exception as e:
-        print(f"处理过程中出错: {str(e)}")
+            # 清理临时文件
+            if Config.CLEAN_TEMP_FILES:
+                for temp_dir in Config.TEMP_DIRS:
+                    FileUtils.clean_temp_files(temp_dir)
+
+            print("\n处理完成！")
+            print(f"MP3文件: {mp3_file}")
+            print(f"文本文件: {text_file}")
+
+            # 发送通知
+            if NOTIFICATION_AVAILABLE:
+                try:
+                    notification.notify(
+                        title="处理完成",
+                        message="视频转文本处理已完成",
+                        app_name="视频转文本工具"
+                    )
+                except Exception as e:
+                    print(f"发送通知失败: {e}")
+
+            print("\n" + "="*50 + "\n")
+
+        except Exception as e:
+            print(f"处理过程中出错: {str(e)}")
+            continue
 
 
 # cookies 自动更新逻辑已移动到 __main__ 入口处，并统一使用 tuple 传参以兼容 yt_dlp 解析

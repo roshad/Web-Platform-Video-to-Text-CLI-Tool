@@ -6,3 +6,4 @@ faster-whisper
 pydub
 torch
 pyperclip
+plyer
