@@ -7,7 +7,7 @@
 - Python 3.8+
 - FFmpeg（用于音频处理）
 - 至少4GB RAM（推荐8GB+）
-- GPU推荐（可选，用于加速Whisper模型）
+- 支持CUDA的GPU（可选，用于加速Whisper模型）
 
 ## 安装步骤
 
@@ -38,9 +38,9 @@ sudo apt install ffmpeg
 ```
 
 ## GPU 加速（可选）
-需要安装cuda，12.9可以 https://developer.nvidia.com/cuda-toolkit-archive，
-cudnn,版本不拘 https://developer.nvidia.com/cudnn ，
-若仍有异常，参见 https://github.com/SYSTRAN/faster-whisper?tab=readme-ov-file#gpu
+- 需要安装cuda，12.9可以 https://developer.nvidia.com/cuda-toolkit-archive，
+- cudnn,版本不拘 https://developer.nvidia.com/cudnn ，
+- 若仍有异常，参见 https://github.com/SYSTRAN/faster-whisper?tab=readme-ov-file#gpu
 
 
 ## Whisper模型下载
