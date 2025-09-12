@@ -1,13 +1,6 @@
 # 网络平台视频转文本CLI工具
 
-一个能够从YouTube、Bilibili、抖音等视频平台下载视频，转换为MP3格式，并使用[faster-Whisper](https://github.com/SYSTRAN/faster-whisper)进行stt(语音转文本)的CLI工具。
-
-## 功能特性
-
-- 支持多个视频平台：YouTube、Bilibili、抖音
-- 转换为MP3格式
-- 以[yt-dlp](https://github.com/yt-dlp/yt-dlp)下载视频
-
+一个能够以[yt-dlp](https://github.com/yt-dlp/yt-dlp)从YouTube、Bilibili、抖音等视频平台下载视频，转换为MP3格式，并使用[faster-Whisper](https://github.com/SYSTRAN/faster-whisper)进行stt(语音转文本)的CLI工具。
 
 ## 系统要求
 
@@ -28,7 +21,10 @@ pip install -r requirements.txt
 ### 3. 安装FFmpeg
 
 #### Windows:
-可用`choco install ffmpeg`
+
+```bash
+choco install ffmpeg
+```
 
 #### macOS:
 ```bash
